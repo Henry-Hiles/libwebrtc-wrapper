@@ -48,13 +48,17 @@ RTCDesktopMediaListImpl::RTCDesktopMediaListImpl(DesktopType type,
   options_.set_allow_pipewire(true);
 #endif
 #if defined(WEBRTC_USE_PIPEWIRE)
-  // With PipeWire, the xdg-desktop-portal picks the source, and the source
-  // list is a placeholder. Starting the capturer would open a portal session
-  // just for it, so the user would be asked again when capture starts.
+  // With PipeWire, the xdg-desktop-portal picks the source, screen or window,
+  // so the list is a single placeholder screen and no windows. Starting the
+  // capturer would open a portal session just for it, so the user would be
+  // asked again when capture starts.
   portal_picks_source_ = webrtc::DesktopCapturer::IsRunningUnderWayland();
 #endif
   callback_ = std::make_unique<CallbackProxy>();
   thread_->BlockingCall([this, type] {
+    if (portal_picks_source_ && type == kWindow) {
+      return;
+    }
     if (type == kScreen) {
       capturer_ = webrtc::DesktopCapturer::CreateScreenCapturer(options_);
     } else {

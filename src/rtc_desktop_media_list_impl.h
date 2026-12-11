@@ -121,7 +121,7 @@ class RTCDesktopMediaListImpl : public RTCDesktopMediaList {
   webrtc::DesktopCaptureOptions options_;
   std::unique_ptr<webrtc::DesktopCapturer> capturer_;
   // Whether the xdg-desktop-portal picks the source when capture starts, so
-  // capturer_ is never started and its sources are placeholders.
+  // capturer_ is never started, and only lists a placeholder screen.
   bool portal_picks_source_ = false;
   std::unique_ptr<webrtc::Thread> thread_;
   std::vector<scoped_refptr<MediaSourceImpl>> sources_;

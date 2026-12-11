@@ -203,8 +203,18 @@ RTCDesktopCapturerImpl::RTCDesktopCapturerImpl(
 #else
     (void)wants_borderless;
 #endif
+#if defined(WEBRTC_USE_PIPEWIRE)
+    // Under Wayland the xdg-desktop-portal picks the screen or window, so one
+    // capturer asks it for either, whichever type was requested.
+    const bool portal_picks_source =
+        webrtc::DesktopCapturer::IsRunningUnderWayland();
+#else
+    const bool portal_picks_source = false;
+#endif
     std::unique_ptr<webrtc::DesktopCapturer> capturer =
-        type == kScreen
+        portal_picks_source
+            ? webrtc::DesktopCapturer::CreateGenericCapturer(options_)
+        : type == kScreen
             ? webrtc::DesktopCapturer::CreateScreenCapturer(options_)
             : webrtc::DesktopCapturer::CreateWindowCapturer(options_);
     if (!capturer) {
